@@ -1,5 +1,5 @@
 /* ============================================================
-   CLOSET CLUB SCENARIOS  -  plain text, easy to edit.
+   DRESS UP SCENARIOS  -  plain text, easy to edit.
 
    THE RULE: every scenario is a clothing problem, and everything
    the friend says helps you decide what to put on them.

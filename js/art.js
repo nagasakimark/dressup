@@ -131,49 +131,40 @@ const ST_={
   sweet:{hx:6,ht:4,cx:-4,st:-5,curve:3,hr:9,nx:-3,turn:-4,fL:[-15,0,-14],fR:[24,0,2],kL:-9,kR:-3},
   kick:{hx:-7,ht:-5,cx:4,st:6,curve:-3,hr:-7,nx:3,turn:4,fL:[-18,0,4],fR:[46,6,14],kL:2,kR:8},
   jump:{hx:0,ht:0,cx:0,st:0,curve:0,hr:4,nx:0,turn:2,fL:[-23,0,6],fR:[23,0,6],kL:1,kR:1,jy:-34},
-  close:{hx:0,ht:0,cx:0,st:0,curve:0,hr:0,nx:0,turn:0,fL:[-17,0,-8],fR:[17,0,-8],kL:-6,kR:-6},
-  stepA:{hx:-7,ht:-5,cx:3,st:4,curve:-2,hr:-2,nx:1,turn:0,fL:[-11,0,4],fR:[17,22,4],kL:1,kR:7},
-  stepB:{hx:7,ht:5,cx:-3,st:-4,curve:2,hr:2,nx:-1,turn:0,fL:[-17,22,4],fR:[11,0,4],kL:7,kR:1}};
+  close:{hx:0,ht:0,cx:0,st:0,curve:0,hr:0,nx:0,turn:0,fL:[-17,0,-8],fR:[17,0,-8],kL:-6,kR:-6}};
 // arm angles: degrees away from hanging straight down, outward positive. [upper, fore]
 const pz=(b,aL,aR,hL,hR,x={})=>({...ST_[b],aL,aR,hL,hR,...x});
 const POSES={
   stand:pz('a',[37,-27],[24,10],'hip','relax'),
-  model:pz('a',[36,116],[40,112],'palm','palm',{hr:-7,turn:4}),
-  hip:pz('b',[40,-30],[40,120],'hip','palm'),
+  model:pz('a',[37,-27],[44,118],'hip','open',{hr:-7,turn:4}),
+  hip:pz('b',[42,-30],[24,10],'hip','relax',{hr:4}),
   sassy:pz('a',[42,-30],[44,-33],'hip','hip',{hr:-8,turn:5}),
   wave:pz('b',[37,-27],[70,160],'hip','open',{hr:8}),
   cheer:pz('jump',[136,158],[136,158],'open','open'),
   star:pz('wide',[112,134],[112,134],'open','open',{fL:[-36,0,8],fR:[36,0,8],kL:2,kR:2,jy:-20}),
-  cool:pz('b',[37,-27],[84,-152],'hip','peace',{hr:-9,turn:6}),
-  peace:pz('kick',[37,-27],[52,164],'hip','peace'),
-  point:pz('b',[37,-27],[84,96],'hip','point',{turn:6}),
-  thumb:pz('a',[37,-27],[54,-100],'hip','thumb',{hr:-7}),
+  cool:pz('b',[42,-30],[44,-33],'hip','hip',{hr:-9,turn:6}),
   shy:pz('sweet',[14,-46],[14,-46],'fist','fist'),
   hold:pz('a',[37,-27],[24,4],'hip','fist'),
   carry:pz('a',[37,-27],[34,84],'hip','fist'),
   up:pz('b',[37,-27],[52,150],'hip','fist',{hr:4}),
-  ball:pz('b',[37,-27],[32,-10],'hip','fist',{hr:6}),
-  mic:pz('b',[70,118],[24,-128],'palm','fist',{hr:-6}),
+  mic:pz('b',[37,-27],[24,-128],'hip','fist',{hr:-6}),
   front2:pz('sweet',[24,-34],[24,-34],'fist','fist',{hr:6}),
   staff:pz('a',[37,-27],[52,72],'hip','fist'),
   guitar:pz('wide',[56,-14],[38,-54],'fist','fist',{hx:-6,cx:4,st:6,hr:-9,turn:-5}),
   cold:pz('close',[20,-126],[20,-120],'fist','fist',{hr:3,st:0,cross:1}),
   sad:pz('close',[8,2],[8,2],'relax','relax',{hr:-9,nx:-2,turn:-4,droop:7}),
-  think:pz('a',[18,-78],[88,-150],'fist','point',{hr:8,turn:-5}),
+  think:pz('a',[37,-27],[20,8],'hip','relax',{hr:8,turn:-5}),
   shock:pz('wide',[58,142],[58,142],'open','open',{hr:0,jy:-6}),
   strong:pz('wide',[88,176],[88,176],'fist','fist')
 };
 // boys stand squarely: feet apart, straight hips, loose arms
 const POSEB={};for(const n in POSES){const p=POSES[n],q={...p,man:1,hx:p.hx*.35,ht:p.ht*.25,cx:p.cx*.4,st:p.st*.4,curve:p.curve*.3,hr:p.hr*.7};
   if(p.hL=='hip'&&p.aL[1]==-27){q.aL=[19,7];q.hL='fist'}
-  if(!p.jy&&!['peace','sad','cold'].includes(n)){q.fL=[-31,0,13];q.fR=[31,0,13];q.kL=q.kR=5}POSEB[n]=q}
+  if(!p.jy&&!['sad','cold'].includes(n)){q.fL=[-31,0,13];q.fR=[31,0,13];q.kL=q.kR=5}POSEB[n]=q}
 Object.assign(POSEB.stand,{aL:[20,8],aR:[20,8],hL:'relax',hR:'relax'});
-Object.assign(POSEB.model,{aL:[32,18],aR:[60,-104],hL:'fist',hR:'thumb',fL:[-40,0,14],fR:[40,0,14]});
-Object.assign(POSEB.hip,{aL:[19,7],aR:[102,-150],hL:'relax',hR:'palm',hr:5}); // hand behind the head
+Object.assign(POSEB.model,{aL:[19,7],aR:[44,118],hL:'relax',hR:'open',fL:[-40,0,14],fR:[40,0,14]});
+Object.assign(POSEB.hip,{aL:[19,7],aR:[44,-33],hL:'relax',hR:'hip',hr:4});
 Object.assign(POSEB.sassy,{aL:[44,-33],aR:[44,-33],hL:'hip',hR:'hip',fL:[-38,0,14],fR:[38,0,14]});
-Object.assign(POSEB.shy,{aL:[19,7],aR:[102,-150],hL:'relax',hR:'palm',hr:7});
-Object.assign(POSEB.cheer,{hL:'fist',hR:'fist'});Object.assign(POSEB.star,{hL:'fist',hR:'fist'});
-Object.assign(POSEB.mic,{aL:[56,70],hL:'open'});
 const poseFor=(c,n)=>(c&&c.boy?POSEB:POSES)[n]||(c&&c.boy?POSEB:POSES).stand;
 const rad=a=>a*Math.PI/180,NUM=['hx','ht','cx','st','curve','hr','nx','turn','kL','kR','jy','droop','man'],ARR=['aL','aR','fL','fR'];
 function mixPose(p,q,t){const r={hL:t<.5?p.hL:q.hL,hR:t<.5?p.hR:q.hR};for(const k of NUM)r[k]=(p[k]||0)+((q[k]||0)-(p[k]||0))*t;for(const k of ARR)r[k]=p[k].map((v,i)=>v+(q[k][i]-v)*t);return r}
@@ -184,24 +175,14 @@ function rig(p){const f=(p.fL[0]+p.fR[0])/2,b={man:p.man,hx:p.hx,ht:p.ht,cx:p.cx
   return{p,b,aL:arm(-1,p.aL),aR:arm(1,p.aR),lL:leg(-1,p.fL,p.kL),lR:leg(1,p.fR,p.kR)}}
 
 /* ---------- hands & feet ---------- */
-// Drawn hanging down from the wrist at 0,0, for the right arm; the thumb is on the body side (-x).
-// Every finger is one solid rounded stroke, so a hand can never look thin, bent or broken.
-function digits(c,palm,f,w=9.4){const k=lineOf(c);g.lineCap=g.lineJoin='round';const run=(e,col)=>{g.strokeStyle=col;for(const[x0,y0,x1,y1,ww]of f){g.lineWidth=(ww||w)+e;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}};const p=ell(...palm);
-  run(5,k);g.lineWidth=5;g.strokeStyle=k;g.stroke(p);run(0,c);g.fillStyle=c;g.fill(p);}
-const crease=(c,...a)=>{g.strokeStyle=lineOf(c);g.lineWidth=2.1;g.lineCap='round';for(const[x0,y0,x1,y1]of a){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()}};
-// a closed hand: a rounded block with the thumb folded over the front
-const ball=(c,th=1)=>{digits(c,[0,11,12.5,12],[[-6,17,6,17,9]]);crease(c,[-4.5,17.500,-4.5,21.500],[0.5,18.500,.5,22.500],[5.500,17.500,5.500,21.500]);if(th){const k=lineOf(c);g.lineCap='round';for(const[w,q]of[[11.500,k],[7,c]]){g.lineWidth=w;g.strokeStyle=q;g.beginPath();g.moveTo(-9,9);g.lineTo(2,12.500);g.stroke()}}};
-const HAND={
-  relax(c){digits(c,[0,13,10.5,13],[[-3,20,-1.500,24,9.500],[4,18,3.500,23,9]]);crease(c,[1,20,1.500,27]);const k=lineOf(c);g.lineCap='round';for(const[w,q]of[[11.500,k],[7,c]]){g.lineWidth=w;g.strokeStyle=q;g.beginPath();g.moveTo(-7,9);g.lineTo(-9.500,14.500);g.stroke()}},
-  hip(c){digits(c,[0,10,11.5,11],[[-4,15,4,15,10]]);crease(c,[-3,15.500,-3,20],[2.500,16,2.500,20.500])},
-  fist(c){ball(c)},
-  open(c){digits(c,[0,11,12,11.5],[[-8,15,-13,27],[-2.700,17,-4.500,32],[3.500,17,5.500,32],[8.500,14,14.500,26],[-8,8,-20,9,8.600]],8.400)},
-  palm(c){digits(c,[0,11,12,11.5],[[-7,16,-9,27],[-2.400,18,-3,31],[2.700,18,3,31],[7.500,16,9,27],[-8,8,-19,12,8.600]],7.800)},
-  palmup(c){digits(c,[1,10,11.5,10.5],[[4,14,17,15,9.500],[3,10,16,9,8.500],[-6,8,-13,12,8.500]]);crease(c,[8,12.500,16,12.500])},
-  peace(c){digits(c,[0,11,12,11.5],[[-5,14,-11,33],[1.500,14,4,34]]);crease(c,[7.500,12,7,18]);const k=lineOf(c);g.lineCap='round';for(const[w,q]of[[11.500,k],[7,c]]){g.lineWidth=w;g.strokeStyle=q;g.beginPath();g.moveTo(-8,8);g.lineTo(5,14);g.stroke()}},
-  point(c){digits(c,[0,11,12,11.5],[[-4,14,-5,34]]);crease(c,[2.500,17,2.500,21.500],[7,15,7,19.500]);const k=lineOf(c);g.lineCap='round';for(const[w,q]of[[11.500,k],[7,c]]){g.lineWidth=w;g.strokeStyle=q;g.beginPath();g.moveTo(-8,7);g.lineTo(4,11);g.stroke()}},
-  thumb(c){digits(c,[1,11,12,12],[[-6,8,-20,3,10]]);crease(c,[1,8,11,9],[1,13,12,13.500],[1,18,9,18])}
-};
-function hand(l,kind,c,glove){at(l.w[0],l.w[1],l.ang,()=>{g.scale(l.s*1.08,1.08);const q=glove||c;HAND[kind](q);if(!glove){g.fillStyle=c;g.fill(rr(-4.900,-7,9.800,10,3))}if(glove){S('-12,-11 0,-9 12,-11 12,1 0,4 -12,1',glove,{lw:2.6,s:.6});K(['-10,-4 0,-1 10,-4~'],lineOf(glove),2)}})}
+// Two shapes only, each one closed outline: a resting/holding hand and an open, waving hand.
+// Drawn hanging down from the wrist at 0,0. In the closed hand the thumb is tucked out of sight.
+function mitt(c){const p=new Path2D('M-7 -3C-10.5 3 -12 8 -12 14C-12 22 -9 26.500 -6 26.500C-4.500 27.500 -1.500 28 0 27.500C2 28 4.500 27.500 6 26.500C9.500 26 12 21 12 14C12 8 10.500 3 7 -3Z');
+  g.lineJoin=g.lineCap='round';g.strokeStyle=lineOf(c);g.lineWidth=5;g.stroke(p);g.fillStyle=c;g.fill(p);g.lineWidth=1.9;for(const x of[-5.6,0,5.6]){g.beginPath();g.moveTo(x,19.5);g.lineTo(x*1.04,25.5);g.stroke()}}
+function openHand(c){const F=[[-27,27],[-9,30],[9,30],[27,27]],k=lineOf(c);g.lineCap=g.lineJoin='round';const palm=new Path2D('M-7 -3C-11 3 -12.500 8 -12 14C-11 20 11 20 12 14C12.500 8 11 3 7 -3Z');
+  const go=(e,col)=>{g.strokeStyle=col;g.lineWidth=7.6+e;for(const[a,l]of F){const t=a*Math.PI/180;g.beginPath();g.moveTo(Math.sin(t)*13,4+Math.cos(t)*10);g.lineTo(Math.sin(t)*l,4+Math.cos(t)*l);g.stroke()}g.lineWidth=8.2+e;g.beginPath();g.moveTo(6,8);g.quadraticCurveTo(13,8,19,13);g.stroke()};
+  go(5,k);g.lineWidth=5;g.strokeStyle=k;g.stroke(palm);go(0,c);g.fillStyle=c;g.fill(palm)}
+const HAND={relax:mitt,hip:mitt,fist:mitt,open:openHand};
+function hand(l,kind,c,glove){at(l.w[0],l.w[1],l.ang,()=>{g.scale(l.s*1.04,1.04);const q=glove||c;HAND[kind](q);if(!glove){g.fillStyle=c;g.fill(rr(-4.900,-7,9.800,9,3))}else{S('-12,-11 0,-9 12,-11 12,1 0,4 -12,1',glove,{lw:2.6,s:.6});K(['-10,-4 0,-1 10,-4~'],lineOf(glove),2)}})}
 let NOFOOT=0;
 function foot(l,c){if(NOFOOT)return;at(l.w[0],l.w[1],0,()=>{g.scale(l.s,1);g.rotate(-(l.fa-10)*Math.PI/240);S('-8,-8! -9,6 -13,15 -11,23! 4,25 20,24! 23,18 15,10 8,2 8,-8!',c,{s:.6,rim:0});g.fillStyle=c;g.fill(rr(-5.5,-10,10,8,2));K(['9,18 9.5,23>','14.5,17 15,23>'],lineOf(c),1.8)})}

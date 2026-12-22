@@ -10,7 +10,7 @@ class Actor{constructor(who,o={},x=VW/2,s=1){Object.assign(this,{c:typeof who=='
   now(){return this.pt>=1?this.Q:mixPose(this.P,this.Q,calm?1:back(this.pt))}
   // people arrive the way paper dolls do: they spring up on the spot
   enter(x,cb){this.x=x;this.grow=0;this.cb=cb;return this}
-  step(d){this.t+=d;if(['cheer','star'].includes(this.pose)){const n=Math.floor(this.jt/.6);this.jt+=d;if(this.jt<1.9&&Math.floor(this.jt/.6)>n)this.sq=1;if(this.jt>3.4&&!this.stay)this.set(this.o.hand?poseOf(this.o):pick(['peace','thumb','model','wave']))}if(this.ts&&Math.abs(this.ts-this.s)>.0005)this.s+=(this.ts-this.s)*Math.min(1,d*9);if(this.pt<1)this.pt=Math.min(1,this.pt+d/(this.pd||.34));
+  step(d){this.t+=d;if(['cheer','star'].includes(this.pose)){const n=Math.floor(this.jt/.6);this.jt+=d;if(this.jt<1.9&&Math.floor(this.jt/.6)>n)this.sq=1;if(this.jt>3.4&&!this.stay)this.set(this.o.hand?poseOf(this.o):pick(['wave','hip','model','wave']))}if(this.ts&&Math.abs(this.ts-this.s)>.0005)this.s+=(this.ts-this.s)*Math.min(1,d*9);if(this.pt<1)this.pt=Math.min(1,this.pt+d/(this.pd||.34));
     this.blink-=d;if(this.blink<-.13)this.blink=1.6+Math.random()*3.4;
     if(this.spin>0)this.spin=Math.max(0,this.spin-d*2.6);if(this.hop>0)this.hop=Math.max(0,this.hop-d*2.4);if(this.sq>0)this.sq=Math.max(0,this.sq-d*3.6);
 if(this.grow<1){if(!this.grow){SFX.pop();sparkle(this.x,this.y-280*this.s,16,190)}this.grow=Math.min(1,this.grow+d/(calm?.01:.44));if(this.grow==1&&this.cb){const f=this.cb;this.cb=null;f()}}

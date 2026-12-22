@@ -17,7 +17,7 @@ SC.club=()=>{
   bx(0,0,BW,640,lg(0,0,0,640,'#fff3d9','#ffdfb2'));for(let i=0;i<20;i++)bx(i*80,0,40,640,'rgba(255,190,120,.2)');
   wood(640,'#e0a56c');bx(0,505,BW,122,lg(0,505,0,627,'#7ccbbd','#5fb3a6'));S(rr(-20,492,1640,18,4),'#fdfdff',{lw:3,s:.3});for(let i=0;i<14;i++){g.strokeStyle='rgba(20,90,90,.2)';g.lineWidth=4;g.strokeRect(i*118+14,522,92,92)}bx(0,622,BW,20,'#fdfdff');
   // the sign, seen when the window is tall
-  S(rr(560,38,480,104,34),'#ff8a3d',{lw:5,s:1.3});g.font='900 62px "Rounded",sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#7a3320';g.strokeText('CLOSET CLUB',800,112);g.fillStyle='#fff';g.fillText('CLOSET CLUB',800,112);
+  S(rr(560,38,480,104,34),'#ff8a3d',{lw:5,s:1.3});g.font='900 62px "Rounded",sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#7a3320';g.strokeText('DRESS UP',800,112);g.fillStyle='#fff';g.fillText('DRESS UP',800,112);
   rail(52,500,226,[['coat','yellow',{s:.6}],['jacket','red'],['dress','light blue',{s:.6}],['hoodie','purple'],['denim','blue'],['yukata','pink',{s:.52,pat:'flowers'}]]);
   rail(1100,1548,226,[['happi','blue'],['party','pink',{s:.56}],['shirt','green'],['down','orange'],['gakuran','black',{s:.5}],['sweater','red']]);
   cubby(66,512,420,126,4,[shoesOn('sneakers','red'),folded('#ffd23f','#83cdf5','#ff93bb'),shoesOn('rainboots','yellow'),hatOn('cap','blue',-540)]);

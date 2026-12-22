@@ -9,6 +9,8 @@ const outside=(l,w,f)=>{g.save();const c=BIG();c.addPath(shoulderZone(l,w));g.cl
 function idle(p,t,k=1){const a=Math.sin(t*1.7)*k,b=Math.sin(t*1.7+1.1)*k,c=Math.sin(t*.85)*k;return{...p,hx:p.hx+a*1.9,cx:p.cx-a*1.3+c*.8,ht:p.ht+a*.7,st:p.st-a*.8,hr:p.hr+b*1.3+c*1.2,nx:p.nx+c*.8,turn:p.turn+c*1.1,droop:(p.droop||0)+Math.sin(t*3.4)*.7*k,aL:[p.aL[0]+b*1.6,p.aL[1]+a*2.4],aR:[p.aR[0]-b*1.6,p.aR[1]+b*2.8]}}
 function drawPerson(c,out,pose='stand',mood='happy',o={}){
   let p=typeof pose=='string'?poseFor(c,pose):c.boy&&!pose.man?{...pose,man:1}:pose;
+  // the arms belong to whatever is being carried
+  {const h=out&&out.hand;if(h&&!h.it.glove){const q=poseFor(c,h.it.pose),two=h.it.two;p={...p,aR:q.aR,hR:q.hR,...(two?{aL:q.aL,hL:q.hL}:{})}}}
   // knees stay together in a kimono
   if(Object.values(out||{}).some(q=>q&&(q.it.id=='kimono'||q.it.id=='yukata'))){const m=(p.fL[0]+p.fR[0])/2,n=Math.min(23,(p.fR[0]-p.fL[0])/2);p={...p,fL:[m-n,Math.min(9,p.fL[1]),p.fL[2]*.3],fR:[m+n,Math.min(9,p.fR[1]),p.fR[2]*.3],kL:Math.min(2,p.kL),kR:Math.min(2,p.kR)}}
   const R=rig(p),b=R.b,its=Object.values(out||{}).filter(Boolean);
@@ -45,7 +47,7 @@ function drawPerson(c,out,pose='stand',mood='happy',o={}){
       const sk=()=>S(tube(l,0,1.02,armW,{cap:8,bow:0}),c.skin,{s:.7,rim:.16});if(has('sleeve')||has('sleeveIn')||has('sleeveOver'))outside(l,26,sk);else sk();
       each('sleeveIn',l);
       if(s>0)each('hold',l,R);
-      const gl=its.find(q=>q.it.glove),kind=s<0?p.hL:(has('hold')||has('holdOver'))&&!['open','peace','thumb','point'].includes(p.hR)?'fist':p.hR;
+      const gl=its.find(q=>q.it.glove),kind=s<0?p.hL:has('hold')||has('holdOver')?'fist':p.hR;
       const H_=()=>hand(l,kind,c.skin,gl&&gl.a);
       // a hand in front of the chest sits on top of the cuff; otherwise the cuff covers the wrist
       const front=Math.hypot(l.w[0]-l.a[0],l.w[1]-l.a[1])<66;if(!front)H_();each('sleeve',l);each('sleeveOver',l);if(front)H_();

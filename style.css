@@ -90,3 +90,11 @@ body.flash::after{content:"";position:fixed;inset:0;background:#fff;z-index:30;a
 .units{top:140px;padding:16px}.units>.jobs{gap:15px 16px}.job{min-height:118px;padding:6px 12px 7px 6px;gap:11px;border-radius:20px}.pc_{width:138px;height:104px}.job .pc_ img{width:124px;height:124px;bottom:-9px}.job b{font-size:17px}.job small{font-size:19px;line-height:1.15}.sts{margin-top:5px}
 @media(max-width:1100px){.tabs b{font-size:12px}.tabs canvas{width:28px!important;height:28px!important}.pc_{width:96px}.job b{font-size:14px}.job small{font-size:15px}}
 .result .talk{left:57.5%;top:17%;width:min(430px,32%)}
+
+.exit{position:absolute;left:16px;top:12px;z-index:4}.quick .hud{left:150px}.show .card.th{max-width:min(70%,calc(100% - 320px))}.cap .exit{top:10px}
+.modal .sure{display:grid;gap:18px;justify-items:center;text-align:center}.sure h2{font-size:23px}
+.btn.lock{background:linear-gradient(#d9d2dc,#b3a8ba 55%,#8d8196);justify-content:flex-start;padding-inline:14px}.lock span{display:grid;text-align:left;line-height:1.2}.lock small{font:500 13px Rounded}.nudge{animation:shake .3s}
+.opened{display:flex;gap:12px;align-items:center;background:#efe0ff;border:3px solid #9560d2;border-radius:16px;padding:7px 14px}.opened .btn{margin:0 0 5px auto}
+.mn{gap:18px}.mn .btn{min-width:170px;min-height:56px}
+.result .hd{padding-left:142px}.flash::after,.flash::before{pointer-events:none}
+.logo{width:92%}

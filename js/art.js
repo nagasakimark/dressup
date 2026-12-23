@@ -4,19 +4,27 @@ let g=null;                                   // current canvas context
 const setCtx=c=>{g=c};
 const hex=c=>{c=c.slice(1);if(c.length==3)c=[...c].map(q=>q+q).join('');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))};
 const mix=(a,b,t)=>{a=hex(a);b=hex(b);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const lineOf=c=>mix(c,'#27122e',.66);
+// ink and shadow take their colour from the cloth: darker, richer, and leaning towards plum. Never grey.
+const toHsl=c=>{let[r,k,b]=hex(c).map(v=>v/255);const M=Math.max(r,k,b),m=Math.min(r,k,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));let h=M==r?((k-b)/d)%6:M==k?(b-r)/d+2:(r-k)/d+4;return[(h*60+360)%360,s,l]};
+const fromHsl=(h,s,l)=>{s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)};
+const lean=(h,to,by)=>{const d=((to-h+540)%360)-180;return(h+Math.sign(d)*Math.min(Math.abs(d),by)+360)%360};
+const LN=new Map(),SD=new Map();
+const lineOf=c=>{let v=LN.get(c);if(!v){const[h,s,l]=toHsl(c);v=s<.14||l>.965?mix(c,'#3b2358',.62):fromHsl(lean(h,325,h>30&&h<180?22:14),(s*.5+.12)*(l>.75?.78:1),Math.max(.15,Math.min(.33,l*.42)));LN.set(c,v)}return v};
+const shadeOf=c=>{let v=SD.get(c);if(!v){const[h,s,l]=toHsl(c);v=s<.14||l>.965?mix(c,'#8f86cf',.38):fromHsl(lean(h,275,14),Math.min(1,s*(l>.78?.72:.96)),l*(l>.78?.84:.78));SD.set(c,v)}return v};
 const lum=c=>{const[r,k,b]=hex(c);return(r*.3+k*.59+b*.11)/255};
 const PC=new Map();
 /* ---------- the flexible body: torso drawings are bent along a spine ---------- */
 // B = current bend {hx,ht,cx,st,sway,spread}; W maps a flat torso point to the posed body
 let B=null,MIR=1;
+// Everything is drawn for a tall figure, then the body is lowered and the head enlarged: about three heads high.
+const DROP=62,HEADK=1.13;
 const NOB={hx:0,ht:0,cx:0,st:0,sway:0,spread:1};
 function bendAt(y,b){ // centre x, tilt (radians), y shift at this height
   let u=(y+240)/(-392+240);const c=Math.max(0,Math.min(1.12,u)),e=c*c*(3-2*Math.min(1,c));
   const x=b.hx+(b.cx-b.hx)*e+Math.sin(Math.min(1,c)*Math.PI)*(b.curve||0),a=(b.ht+(b.st-b.ht)*e)*Math.PI/180;
   if(y>-240){const v=Math.min(1,(y+240)/230);return{x:b.hx+b.sway*v,a:b.ht*Math.PI/180*(1-v*.7),k:1+(b.spread-1)*v}}
   return{x,a,k:b.man?1+.05*Math.max(0,Math.min(1,(-330-y)/40))+.12*Math.exp(-(((y+310)/38)**2)):1}}
-function W0(x,y,b=B){if(!b)return[x,y];const q=bendAt(y,b),X=x*q.k;return[q.x+X*Math.cos(q.a),y+X*Math.sin(q.a)]}
+function W0(x,y,b=B){if(!b)return[x,y];const q=bendAt(y,b),X=x*q.k,D=b.drop||0;return[q.x+X*Math.cos(q.a),(y<=-240?y+D:y*(240-D)/240)+X*Math.sin(q.a)]}
 const W=(x,y)=>{if(!B)return[x,y];const r=W0(MIR*x,y);return[MIR*r[0],r[1]]};
 const tiltAt=y=>B?MIR*bendAt(y,B).a:0;
 const flat=f=>{const b=B;B=null;f();B=b}; // draw without bending
@@ -38,7 +46,7 @@ const half=s=>{const k='H'+s;let m=PC.get(k);if(!m){const{p}=pts(s);m=[...p];for
 const H=s=>{if(B)return curve(bent(half(s)),false);const k='H'+s;let q=FP.get(k);if(!q){q=curve(half(s),false);FP.set(k,q)}return q};
 const flip=(s,sx=-1)=>s.replace(/(-?[\d.]+),/g,(m,a)=>(-a)+',');
 const BIG=()=>{const r=new Path2D();r.rect(-4000,-4000,9000,9000);return r};
-const SH='rgba(58,16,92,.17)',HI='rgba(255,255,255,.30)';
+const SH='rgba(70,20,130,.15)',HI='rgba(255,255,255,.30)';
 // airbrushed light from the top left to the bottom right of a shape
 let MEN=0; // boys get the men's cut of kimono and yukata: plain or pinstriped, a narrow low obi, no bow
 let CUR=null; // the garment being drawn remembers its light, so its sleeves can carry it on
@@ -52,13 +60,14 @@ function S(d,fill,o={}){d=P(d);g.fillStyle=fill;g.fill(d);
   if(!tiny&&(o.in||o.sh||o.hi||o.s!==0||o.gl)){g.save();g.clip(d);
     if(o.in)stiff(o.in);
     if(o.gl!==0)gloss(d,o.gl||1);
-    if(o.s!==0){const k=o.s||1,sx=(o.sx??-7)*k,sy=(o.sy??-5)*k;const r=BIG();r.addPath(d,new DOMMatrix([1,0,0,1,sx,sy]));g.fillStyle=o.shc||SH;g.fill(r,'evenodd')}
+    if(o.s!==0){const k=o.s||1,sx=(o.sx??-7)*k,sy=(o.sy??-5)*k,own=!o.shc&&!o.in&&typeof fill=='string'&&fill[0]=='#';g.fillStyle=o.shc||(own?shadeOf(fill):SH);
+      for(const[m,a]of[[.62,own?.42:.8],[1.35,own?.3:.55]]){const r=BIG();r.addPath(d,new DOMMatrix([1,0,0,1,sx*m,sy*m]));g.globalAlpha=a;g.fill(r,'evenodd')}g.globalAlpha=1}
     if(o.sh)for(const q of[].concat(o.sh)){g.fillStyle=o.shc||SH;g.fill(P(q))}
-    if(o.rim!==0){const r=BIG();r.addPath(d,new DOMMatrix([1,0,0,1,o.rx??4,o.ry??3.5]));g.fillStyle='rgba(255,255,255,'+(o.rim||.26)+')';g.fill(r,'evenodd')}
+    if(o.rim!==0){const r=BIG();r.addPath(d,new DOMMatrix([1,0,0,1,o.rx??2.4,o.ry??2.4]));g.fillStyle='rgba(255,255,255,'+(o.rim||.26)*.8+')';g.fill(r,'evenodd')}
     if(o.hi)for(const q of[].concat(o.hi)){g.fillStyle=o.hic||HI;g.fill(P(q))}
-    if(o.fold)K(o.fold,o.lc||lineOf(fill),o.fw||3.2);
+    if(o.fold){g.globalAlpha=.34;K(o.fold,o.lc||lineOf(fill),(o.fw||3.6)*1.5);g.globalAlpha=1}
     g.restore()}
-  if(o.lw!==0){g.lineWidth=o.lw||3;g.lineJoin=g.lineCap='round';g.strokeStyle=o.lc||lineOf(fill);g.stroke(d)}
+  if(o.lw!==0){g.lineWidth=(o.lw||3)*.86;g.lineJoin=g.lineCap='round';g.strokeStyle=o.lc||lineOf(fill);g.stroke(d)}
   if(o.ln)L(o.ln,o.lc||lineOf(fill),o.lnw||2);return d}
 // U: several overlapping shapes that read as one piece (outline only round the outside)
 // light that falls across several pieces as if they were one
@@ -118,7 +127,7 @@ function vary(list,id,side,bend=0){const k=id+side+list.length;let r=VAR.get(k);
   return near.map(([t,u,v,sl=0],i)=>{const[a,b,c]=r[i%r.length];if(Math.abs(t-.5)>.24)return[t+(a-.5)*.04,u,u+(v-u)*(.6+b*.5),sl*.6];
     const above=i%2==(r[0][2]>.5?0:1),T=above?(up-=.075+a*.03):(dn+=.075+a*.03);return[T,u,u+(v-u)*(.55+b*.55),(above?-1:1)*(.025+c*.05)]})}
 // a crease starts at the edge of the cloth (thick) and fades out across it (thin)
-function limbFold(l,a,c,w=3){g.globalAlpha*=.62;K(a.map(([t,u,v,sl=0])=>{const U0=Math.sign(u||1)*Math.max(26,Math.abs(u));return[l.at(t,U0),l.at(t+sl*.1,u),l.at(t+sl*.6,(u+v)/2),l.at(t+sl,v)].map(q=>({x:q[0],y:q[1]}))}),c,w*1.25,1);g.globalAlpha/=.62}
+function limbFold(l,a,c,w=3){g.globalAlpha*=.3;K(a.map(([t,u,v,sl=0])=>{const U0=Math.sign(u||1)*Math.max(26,Math.abs(u));return[l.at(t,U0),l.at(t+sl*.1,u),l.at(t+sl*.6,(u+v)/2),l.at(t+sl,v)].map(q=>({x:q[0],y:q[1]}))}),c,w*2.1,1);g.globalAlpha/=.3}
 
 /* ---------- poses ---------- */
 // Body stances: hips and chest shift opposite ways so the weight sits on one leg.
@@ -139,17 +148,19 @@ const POSES={
   model:pz('a',[37,-27],[44,118],'hip','open',{hr:-7,turn:4}),
   hip:pz('b',[42,-30],[24,10],'hip','relax',{hr:4}),
   sassy:pz('a',[42,-30],[44,-33],'hip','hip',{hr:-8,turn:5}),
-  wave:pz('b',[37,-27],[70,160],'hip','open',{hr:8}),
-  cheer:pz('jump',[136,158],[136,158],'open','open'),
+  wave:pz('b',[37,-27],[74,152],'hip','open',{hr:8}),
+  cheer:pz('jump',[124,150],[124,150],'open','open'),
   star:pz('wide',[112,134],[112,134],'open','open',{fL:[-36,0,8],fR:[36,0,8],kL:2,kR:2,jy:-20}),
   cool:pz('b',[42,-30],[44,-33],'hip','hip',{hr:-9,turn:6}),
   shy:pz('sweet',[14,-46],[14,-46],'fist','fist'),
   hold:pz('a',[37,-27],[24,4],'hip','fist'),
-  carry:pz('a',[37,-27],[34,84],'hip','fist'),
-  up:pz('b',[37,-27],[52,150],'hip','fist',{hr:4}),
+  carry:pz('a',[37,-27],[30,74],'hip','fist'),
+  treat:pz('a',[37,-27],[24,128],'hip','fist',{hr:-4,turn:3}),
+  flute:pz('b',[-14,-150],[19,-112],'fist','fist',{hr:0,st:0,ht:0,cx:0,hx:2,turn:0,nx:0}),
+  up:pz('b',[37,-27],[66,150],'hip','fist',{hr:4}),
   mic:pz('b',[37,-27],[24,-128],'hip','fist',{hr:-6}),
   front2:pz('sweet',[24,-34],[24,-34],'fist','fist',{hr:6}),
-  staff:pz('a',[37,-27],[52,72],'hip','fist'),
+  staff:pz('a',[37,-27],[34,50],'hip','fist'),
   guitar:pz('wide',[56,-14],[38,-54],'fist','fist',{hx:-6,cx:4,st:6,hr:-9,turn:-5}),
   cold:pz('close',[20,-126],[20,-120],'fist','fist',{hr:3,st:0,cross:1}),
   sad:pz('close',[8,2],[8,2],'relax','relax',{hr:-9,nx:-2,turn:-4,droop:7}),
@@ -169,20 +180,26 @@ const poseFor=(c,n)=>(c&&c.boy?POSEB:POSES)[n]||(c&&c.boy?POSEB:POSES).stand;
 const rad=a=>a*Math.PI/180,NUM=['hx','ht','cx','st','curve','hr','nx','turn','kL','kR','jy','droop','man'],ARR=['aL','aR','fL','fR'];
 function mixPose(p,q,t){const r={hL:t<.5?p.hL:q.hL,hR:t<.5?p.hR:q.hR};for(const k of NUM)r[k]=(p[k]||0)+((q[k]||0)-(p[k]||0))*t;for(const k of ARR)r[k]=p[k].map((v,i)=>v+(q[k][i]-v)*t);return r}
 function ik(a,c,l1,l2,s){let dx=c[0]-a[0],dy=c[1]-a[1],d=Math.hypot(dx,dy);const m=l1+l2-.5;if(d>m){c=[a[0]+dx/d*m,a[1]+dy/d*m];dx=c[0]-a[0];dy=c[1]-a[1];d=m}const x=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-x*x));return[a[0]+dx/d*x+dy/d*h*s,a[1]+dy/d*x-dx/d*h*s]}
-function rig(p){const f=(p.fL[0]+p.fR[0])/2,b={man:p.man,hx:p.hx,ht:p.ht,cx:p.cx,st:p.st,curve:p.curve,sway:(f-p.hx)*.75,spread:1+Math.max(0,(p.fR[0]-p.fL[0]-66))/260};
+function rig(p){const f=(p.fL[0]+p.fR[0])/2,b={man:p.man,drop:p.flat?0:DROP,hx:p.hx,ht:p.ht,cx:p.cx,st:p.st,curve:p.curve,sway:(f-p.hx)*.75+(p.sw||0),spread:1+Math.max(0,(p.fR[0]-p.fL[0]-66))/260};
   const arm=(s,[u,v])=>{const A=W0(s*45,-376,b),Q=[A[0]+s*Math.sin(rad(u))*61,A[1]+Math.cos(rad(u))*61],C=[Q[0]+s*Math.sin(rad(v))*56,Q[1]+Math.cos(rad(v))*56];const l=limb(A,Q,C,.36);l.w=C;l.ang=-s*v;l.s=s;return l};
-  const leg=(s,[x,y,ang],k)=>{const A=W0(s*21,-250,b),C=[x,-27-y],m=[(A[0]+C[0])/2,(A[1]+C[1])/2],D=Math.hypot(C[0]-A[0],C[1]-A[1]);let Q=[m[0]+s*k*.62,m[1]-3];if(D<210)Q=[m[0]+s*(k*.62+(210-D)*.34),m[1]-6];const l=limb(A,Q,C,.5);l.w=C;l.s=s;l.fa=ang;return l};
+  const leg=(s,[x,y,ang],k)=>{const A=W0(s*21,-250,b),C=[x,-27-y],m=[(A[0]+C[0])/2,(A[1]+C[1])/2],D=Math.hypot(C[0]-A[0],C[1]-A[1]),L0=210-b.drop,Q0=k*.5;let Q=[m[0]+s*Q0,m[1]-3];if(D<L0-6)Q=[m[0]+s*(Q0+(L0-D)*.34),m[1]-6];const l=limb(A,Q,C,.5);l.w=C;l.s=s;l.fa=ang;return l};
   return{p,b,aL:arm(-1,p.aL),aR:arm(1,p.aR),lL:leg(-1,p.fL,p.kL),lR:leg(1,p.fR,p.kR)}}
 
 /* ---------- hands & feet ---------- */
-// Two shapes only, each one closed outline: a resting/holding hand and an open, waving hand.
-// Drawn hanging down from the wrist at 0,0. In the closed hand the thumb is tucked out of sight.
-function mitt(c){const p=new Path2D('M-7 -3C-10.5 3 -12 8 -12 14C-12 22 -9 26.500 -6 26.500C-4.500 27.500 -1.500 28 0 27.500C2 28 4.500 27.500 6 26.500C9.500 26 12 21 12 14C12 8 10.500 3 7 -3Z');
-  g.lineJoin=g.lineCap='round';g.strokeStyle=lineOf(c);g.lineWidth=5;g.stroke(p);g.fillStyle=c;g.fill(p);g.lineWidth=1.9;for(const x of[-5.6,0,5.6]){g.beginPath();g.moveTo(x,19.5);g.lineTo(x*1.04,25.5);g.stroke()}}
-function openHand(c){const F=[[-27,27],[-9,30],[9,30],[27,27]],k=lineOf(c);g.lineCap=g.lineJoin='round';const palm=new Path2D('M-7 -3C-11 3 -12.500 8 -12 14C-11 20 11 20 12 14C12.500 8 11 3 7 -3Z');
-  const go=(e,col)=>{g.strokeStyle=col;g.lineWidth=7.6+e;for(const[a,l]of F){const t=a*Math.PI/180;g.beginPath();g.moveTo(Math.sin(t)*13,4+Math.cos(t)*10);g.lineTo(Math.sin(t)*l,4+Math.cos(t)*l);g.stroke()}g.lineWidth=8.2+e;g.beginPath();g.moveTo(6,8);g.quadraticCurveTo(13,8,19,13);g.stroke()};
-  go(5,k);g.lineWidth=5;g.strokeStyle=k;g.stroke(palm);go(0,c);g.fillStyle=c;g.fill(palm)}
+// Two shapes only: a resting/holding hand and an open, waving hand. Each starts exactly as wide as the
+// wrist, so arm and hand read as one line. In the closed hand the thumb is tucked out of sight.
+const MITT='M-7.2 -4L-7.2 -3C-8.6 2 -10.4 6 -10.6 11.5C-10.8 18 -7.6 24.500 -1 25C5.500 25.500 10.200 21.500 10.700 14C11 8.500 8.800 3 7.2 -3L7.2 -4Z';
+// the outline starts exactly at the wrist, where the arm's own outline ends
+const belowWrist=f=>{g.save();g.beginPath();g.rect(-60,-3.4,120,90);g.clip();f();g.restore()};
+function mitt(c){const p=new Path2D(MITT),k=lineOf(c);g.lineJoin=g.lineCap='round';g.fillStyle=c;g.fill(p);
+  g.save();g.clip(p);g.globalAlpha=.5;g.fillStyle=shadeOf(c);g.beginPath();g.ellipse(9,26,17,8,-.35,0,7);g.fill();g.restore();
+  belowWrist(()=>{g.strokeStyle=k;g.lineWidth=2.6;g.stroke(p)});
+  g.save();g.globalAlpha=.7;g.strokeStyle=k;g.lineWidth=1.5;for(const[x,y]of[[-5,19.6],[.3,20.200],[5.4,18.4]]){g.beginPath();g.moveTo(x,y-3.4);g.lineTo(x+.3,y+3);g.stroke()}g.restore()}
+function openHand(c){const F=[[-25,26.500],[-8,29.500],[9,29],[25,25.500]],k=lineOf(c);g.lineCap=g.lineJoin='round';const palm=new Path2D('M-6 -3C-8 3 -10.500 8 -10 13.500C-9 20 9 20 10 13.500C10.500 8 8 3 6 -3Z');
+  const go=(e,col)=>{g.strokeStyle=col;for(const[a,l]of F){const t=a*Math.PI/180;g.lineWidth=7.2+e;g.beginPath();g.moveTo(Math.sin(t)*12,4+Math.cos(t)*9);g.lineTo(Math.sin(t)*l,4+Math.cos(t)*l);g.stroke()}g.lineWidth=7.4+e;g.beginPath();g.moveTo(5,7);g.quadraticCurveTo(12,7.500,17.500,12.500);g.stroke()};
+  belowWrist(()=>{go(5,k);g.lineWidth=5;g.strokeStyle=k;g.stroke(palm)});go(0,c);g.fillStyle=c;g.fill(palm);
+  g.save();g.globalAlpha=.4;g.fillStyle=shadeOf(c);g.beginPath();g.ellipse(-3,13,6,5,.3,0,7);g.fill();g.restore()}
 const HAND={relax:mitt,hip:mitt,fist:mitt,open:openHand};
-function hand(l,kind,c,glove){at(l.w[0],l.w[1],l.ang,()=>{g.scale(l.s*1.04,1.04);const q=glove||c;HAND[kind](q);if(!glove){g.fillStyle=c;g.fill(rr(-4.900,-7,9.800,9,3))}else{S('-12,-11 0,-9 12,-11 12,1 0,4 -12,1',glove,{lw:2.6,s:.6});K(['-10,-4 0,-1 10,-4~'],lineOf(glove),2)}})}
+function hand(l,kind,c,glove){at(l.w[0],l.w[1],l.ang,()=>{const z=glove?1.04:.98;g.scale(l.s*z,z);const q=glove||c;HAND[kind](q);if(!glove){g.fillStyle=c;g.fill(rr(-6,-8,12,10,3))}else{S('-12,-11 0,-9 12,-11 12,1 0,4 -12,1',glove,{lw:2.6,s:.6});K(['-10,-4 0,-1 10,-4~'],lineOf(glove),2)}})}
 let NOFOOT=0;
 function foot(l,c){if(NOFOOT)return;at(l.w[0],l.w[1],0,()=>{g.scale(l.s,1);g.rotate(-(l.fa-10)*Math.PI/240);S('-8,-8! -9,6 -13,15 -11,23! 4,25 20,24! 23,18 15,10 8,2 8,-8!',c,{s:.6,rim:0});g.fillStyle=c;g.fill(rr(-5.5,-10,10,8,2));K(['9,18 9.5,23>','14.5,17 15,23>'],lineOf(c),1.8)})}

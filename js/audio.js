@@ -17,6 +17,8 @@ const SFX={
  step:()=>noise(0,.05,.12,700,1),
  roll:()=>{for(let i=0;i<16;i++)noise(i*.07,.05,.05+i*.014,1800,.9)},
  gacha:()=>{for(let i=0;i<9;i++)noise(i*.09,.05,.25,1200+Math.random()*900,3);tone(180,.85,.2,'sine',.4,90)},
+ magic:()=>{for(let i=0;i<15;i++)tone(660*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24,26,28,31,33][i]/12),i*.052,.2,'sine',.13);noise(0,.8,.1,3200,.5)},
+ tada:()=>{[[523,659,784],[698,880,1047]].forEach((c,i)=>c.forEach(f=>{tone(f,i*.13,i?.6:.13,'triangle',.2);tone(f*2,i*.13,i?.4:.1,'sine',.07)}));noise(.13,.35,.16,6200,.6)},
  pop:()=>{tone(300,0,.1,'sine',.4,900);noise(.04,.08,.2,4000,.8)},
  talk:(p=1)=>tone((420+Math.random()*170)*p,0,.055,'triangle',.12),
  tick:()=>tone(1200,0,.04,'square',.06),

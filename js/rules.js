@@ -72,9 +72,9 @@ function missing(o,j){if(!o.full&&!o.top)return{en:'Where is my shirt?',ja:'ä¸Šã
 function startOutfit(j){let o={};if(j.start)for(const t of j.start.split(',')){const p=parseTerm(t);const it=ITEMS.find(i=>i.id==p.noun)||ITEMS.find(i=>i.n.includes(p.noun));if(!it){console.log('no item for',t,j.id);continue}o=wear(o,it.id,p.col&&it.cols.includes(p.col)?p.col:undefined)}return o}
 // ---------- style: how well the look hangs together (never a reason to fail) ----------
 const LOOKS={cool:'cool',cute:'cute',funny:'funny',neat:'neat',cozy:'cozy',strong:'strong',smart:'smart',festival:'fun'};
-function style(o){const its=Object.values(o),cols=its.filter(q=>!NOCOL.has(q.id)).map(colName),cnt={};for(const c of cols)cnt[c]=(cnt[c]||0)+1;const main=Object.keys(cnt).filter(c=>!['white','black','gray','brown'].includes(c)).length,pair=Math.max(0,...Object.values(cnt));
+function style(o){const its=Object.values(o),cols=its.filter(q=>!NOCOL.has(q.id)).map(colName),cnt={};for(const c of cols)cnt[c]=(cnt[c]||0)+1;const pair=Math.max(0,...Object.entries(cnt).filter(([c])=>!['white','black','gray'].includes(c)).map(e=>e[1]));
   const tag={};for(const q of its)for(const k in LOOKS)if(IT[q.id].t[k])tag[k]=(tag[k]||0)+1;const top=Object.entries(tag).sort((a,b)=>b[1]-a[1])[0]||['cool',0];
-  let h=1;if(its.length>=5)h++;if(its.length>=7)h++;if(pair>=2)h++;if(main>=1&&main<=3)h++;if(top[1]>=3)h++;if(its.some(q=>q.print||q.pat))h++;return{hearts:Math.min(5,h),look:LOOKS[top[0]]}}
+  let h=1;if(its.length>=5)h++;if(its.length>=7)h++;if(pair>=2)h++;if(top[1]>=3)h++;if(its.some(q=>q.print||q.pat))h++;return{hearts:Math.min(5,h),look:LOOKS[top[0]]}}
 // ---------- solver: builds an outfit that passes, used for tests and hints ----------
 function solve(j,only){const cs=checks(j);let o=startOutfit(j);const neg=cs.filter(c=>c.R&&c.R.no),pos=cs.filter(c=>c.R&&!c.R.no);
   const okNeg=q=>neg.every(c=>!c.R.any.some(t=>t.n==1&&!t.colors&&matches(q,t)));
